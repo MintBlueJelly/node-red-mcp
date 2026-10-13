@@ -16,6 +16,10 @@ These cause real harm if violated. Everything else is a preference.
   namespaces, internal domains or IPs, no decision-record numbers from other repositories, no
   node modules or flow content from a real instance. The repository is hosted on GitHub. Screen the
   diff and the message before committing, not after.
+- **Web pages on other origins never reach `/mcp`.** `createHttpServer` answers 403 to a request
+  whose `Origin` names a host other than localhost, `127.0.0.1`, `[::1]` or one in
+  `ALLOWED_ORIGINS`, before an MCP server is built for it; this is what stops DNS rebinding. Never
+  route a request around it or widen its default list. `test/unit/surface.test.js` checks it.
 - **There is one write path, in `src/writer.js`.** Every write goes through `createWriter`: fresh
   `GET /flows`, a pure plan, the etag, the outside-unchanged check, the validator, then
   `POST /flows` with `rev` and `Node-RED-Deployment-Type: flows`. Never add `PUT /flow/:id`, a full

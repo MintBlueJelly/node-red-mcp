@@ -50,6 +50,7 @@ nodes. Whoever may write flows through this server may run JavaScript there.
 | `NODE_RED_URL` | required | e.g. `http://nodered:1880`; `/comms` is derived from it |
 | `NODE_RED_TOKEN` | none | Admin API bearer token, also sent to `/comms`, where `adminAuth` is on |
 | `PORT`, `HOST` | `8080`, `0.0.0.0` | where MCP is served; `MCP_PORT` and `MCP_HOST`, as some MCP hosts set them, apply when these are unset |
+| `ALLOWED_ORIGINS` | none | comma-separated host names whose web pages may call `/mcp`, besides `localhost`, `127.0.0.1` and `[::1]` |
 | `NODE_RED_TIMEOUT_MS` | `30000` | per Admin API request |
 | `COMMS_HEARTBEAT_TIMEOUT_MS` | `45000` | silence on `/comms` before it reconnects; Node-RED beats every 15 s |
 | `DEBUG_BUFFER_ITEMS`, `DEBUG_BUFFER_BYTES` | `1000`, 4 MiB | bounds of the debug buffer |
@@ -148,6 +149,12 @@ Each POST gets a fresh MCP server over the shared process state: there are no se
 accumulate under a gateway's health probes, or to lose on restart. `tools/list` never calls
 Node-RED, so the server stays listable while Node-RED is down. Every tool's input schema rejects
 unknown keys, so a misspelt argument fails instead of being silently dropped.
+
+A request to `/mcp` whose `Origin` names a host other than `localhost`, `127.0.0.1`, `[::1]` or one
+in `ALLOWED_ORIGINS` is refused with 403, as the MCP specification requires. That stops DNS
+rebinding, where a web page resolves its own name to this server's address and calls it from the
+browser. Browsers send `Origin` on every POST; MCP clients and gateways send none and pass. It is not
+authentication: whoever can reach the port without a browser can still call every tool.
 
 ## Developing
 

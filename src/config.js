@@ -9,6 +9,19 @@ function int(env, name, fallback, min = 1) {
     return value;
 }
 
+// Host names, not origins: an entry with a scheme or port would never match a browser's Origin, and
+// would silently refuse the client it was meant to admit.
+function hostNames(env, name) {
+    const raw = env[name];
+    if (raw === undefined || raw === '') return [];
+    return raw.split(',').map((entry) => entry.trim()).filter(Boolean).map((entry) => {
+        let hostname;
+        try { ({ hostname } = new URL(`http://${entry}`)); } catch { /* reported below */ }
+        if (hostname !== entry.toLowerCase()) throw new Error(`${name} takes host names without scheme or port, got "${entry}"`);
+        return hostname;
+    });
+}
+
 export function loadConfig(env = process.env) {
     const nodeRedUrl = env.NODE_RED_URL;
     if (!nodeRedUrl) throw new Error('NODE_RED_URL is required, e.g. http://nodered:1880');
@@ -21,6 +34,7 @@ export function loadConfig(env = process.env) {
         // MCP_PORT and MCP_HOST, as some MCP hosts set them, apply where PORT and HOST are unset.
         host: env.HOST || env.MCP_HOST || '0.0.0.0',
         port: int(env, 'PORT', int(env, 'MCP_PORT', 8080)),
+        allowedOrigins: hostNames(env, 'ALLOWED_ORIGINS'),
         requestTimeoutMs: int(env, 'NODE_RED_TIMEOUT_MS', 30000),
         heartbeatTimeoutMs: int(env, 'COMMS_HEARTBEAT_TIMEOUT_MS', 45000),
         debugBufferItems: int(env, 'DEBUG_BUFFER_ITEMS', 1000),

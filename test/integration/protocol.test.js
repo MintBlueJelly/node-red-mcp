@@ -44,6 +44,12 @@ describe('Streamable HTTP, stateless', () => {
         for (const tool of res.body.result.tools) assert.equal(tool.inputSchema.additionalProperties, false, tool.name);
     });
 
+    it('refuses a web page on another origin with 403', async () => {
+        const res = await rpc('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'test', version: '0' } }, { Origin: 'http://attacker.example' });
+        assert.equal(res.status, 403);
+        assert.equal(res.body.error.code, -32000);
+    });
+
     it('refuses GET and DELETE, and serves /healthz', async () => {
         assert.equal((await fetch(`${srv.url}/mcp`)).status, 405);
         assert.equal((await fetch(`${srv.url}/mcp`, { method: 'DELETE' })).status, 405);
