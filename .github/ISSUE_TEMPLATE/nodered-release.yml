@@ -1,0 +1,27 @@
+name: Move to a new Node-RED release
+description: Track moving the tested Node-RED version together with the deployed runtime.
+title: "Move to Node-RED <version>"
+labels: ["nodered-release"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Node-RED version
+      placeholder: "X.Y.Z"
+    validations:
+      required: true
+  - type: input
+    id: release
+    attributes:
+      label: Upstream release notes
+      placeholder: "https://github.com/node-red/node-red/releases/tag/X.Y.Z"
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist (CONTRIBUTING.md, "Move to a new Node-RED release")
+      description: For the person doing the work.
+      options:
+        - label: Upstream diffConfigs, diffNodes and the flows stop/start diffed against the tested release; src/diff.ts follows any change
+        - label: Admin API routes this server calls, /comms topics and the node types the validator refuses checked
+        - label: node-red devDependency moved; the differential test and the integration suite pass against it
+        - label: Compatibility in docs/configuration.md updated

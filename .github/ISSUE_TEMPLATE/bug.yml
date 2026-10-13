@@ -1,0 +1,50 @@
+name: Bug report
+description: Something the server does differs from its documentation.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a vulnerability, do not open an issue: see SECURITY.md. Remove real secrets, tokens, flow content and personal data from everything you paste.
+  - type: input
+    id: server-version
+    attributes:
+      label: Server version
+      description: The image tag you run.
+      placeholder: "X.Y.Z"
+    validations:
+      required: true
+  - type: input
+    id: nodered-version
+    attributes:
+      label: Node-RED version
+      description: As reported by get_settings.
+      placeholder: "X.Y.Z"
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: Client or gateway
+      placeholder: "Claude Code <version>, directly"
+  - type: textarea
+    id: call
+    attributes:
+      label: Tool call
+      description: The tool name and arguments, and the result or error text.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behaviour
+    validations:
+      required: true
+  - type: checkboxes
+    id: redacted
+    attributes:
+      label: Data check
+      options:
+        - label: I removed secrets, tokens, flow content and personal data from this report.
+          required: true

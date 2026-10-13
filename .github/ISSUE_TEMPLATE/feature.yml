@@ -1,0 +1,32 @@
+name: Feature request
+description: A capability the server lacks.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What you are trying to do, and what stops you today.
+    validations:
+      required: true
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who it is for
+      multiple: true
+      options:
+        - Operator (deploys and runs the server)
+        - Agent user (works with the tools through an AI agent)
+        - Contributor
+        - Security evaluator
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+  - type: textarea
+    id: security
+    attributes:
+      label: Security impact
+      description: Would it let the agent read or change something it cannot today?

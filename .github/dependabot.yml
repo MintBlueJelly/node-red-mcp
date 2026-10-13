@@ -1,19 +1,40 @@
+# Conventional-Commit prefixes decide what release-please does with each update: runtime npm
+# dependencies and the base image release a patch, everything else releases nothing. Node majors
+# are upgraded by hand (CONTRIBUTING.md § Commits and releases).
 version: 2
 updates:
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: weekly
-
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: weekly
+    commit-message:
+      prefix: fix(deps)
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore(ci)
+    groups:
+      actions:
+        patterns: ["*"]
 
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
-    # The test runtime has to equal the Node-RED that is deployed, so it moves by hand, with it.
+    commit-message:
+      prefix: fix(deps)
+      prefix-development: chore(deps-dev)
     ignore:
+      # The test runtime has to equal the Node-RED that is deployed, so it moves by hand, with it.
       - dependency-name: node-red
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    groups:
+      development:
+        dependency-type: development

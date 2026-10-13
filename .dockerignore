@@ -1,5 +1,8 @@
+.editorconfig
 .git
 .github
+biome.json
+docs
 node_modules
 test
 *.md

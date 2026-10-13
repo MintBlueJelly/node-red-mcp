@@ -1,24 +1,34 @@
 {
   "name": "node-red-mcp",
-  "description": "MCP server for authoring and troubleshooting Node-RED flows over the Admin API and the editor WebSocket",
   "version": "2.0.3",
+  "description": "MCP server for authoring and troubleshooting Node-RED flows over the Admin API and the editor WebSocket",
   "license": "MIT",
   "private": true,
   "type": "module",
-  "main": "src/index.js",
+  "main": "src/main.ts",
   "scripts": {
-    "start": "node src/index.js",
-    "test": "node --test \"test/unit/*.test.js\"",
-    "test:integration": "node --test --test-concurrency=1 \"test/integration/*.test.js\""
+    "check": "biome check && tsc --noEmit && node --test 'test/*.test.ts'",
+    "format": "biome check --write",
+    "format:check": "biome format",
+    "lint": "biome lint",
+    "start": "node src/main.ts",
+    "test": "node --test 'test/*.test.ts'",
+    "test:integration": "node --test --test-concurrency=1 'test/integration/*.test.ts'",
+    "typecheck": "tsc --noEmit"
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=24.12"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.32.1",
-    "zod": "4.6.5"
+    "@modelcontextprotocol/node": "2.1.1",
+    "@modelcontextprotocol/server": "2.3.1",
+    "zod": "4.6.6"
   },
   "devDependencies": {
-    "node-red": "5.0.8"
+    "@biomejs/biome": "2.5.15",
+    "@modelcontextprotocol/client": "2.3.1",
+    "@types/node": "24.19.2",
+    "node-red": "5.0.8",
+    "typescript": "7.0.2"
   }
 }
