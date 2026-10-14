@@ -31,7 +31,9 @@ export function httpListener(
 ): Listener {
   const validOrigin = originValidation(['localhost', '127.0.0.1', '[::1]', ...allowedOrigins]);
   return (req, res) => {
-    const path = new URL(req.url ?? '/', 'http://localhost').pathname;
+    // URL.parse, not new URL(): the constructor throws on a target such as "//[", and a throw here
+    // ends the process.
+    const path = URL.parse(req.url ?? '/', 'http://localhost')?.pathname;
     if (path === '/healthz') sendJson(res, 200, { status: 'ok', comms: health() });
     else if (path !== '/mcp') sendJson(res, 404, { error: 'not found' });
     else if (validOrigin(req, res)) void mcp(req, res);

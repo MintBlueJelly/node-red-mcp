@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import type { AddressInfo } from 'node:net';
+import { type AddressInfo, connect } from 'node:net';
 import { describe, it } from 'node:test';
 import { toNodeHandler } from '@modelcontextprotocol/node';
 import { createMcpHandler } from '@modelcontextprotocol/server';
@@ -136,6 +136,30 @@ describe('HTTP', () => {
       assert.equal(health.status, 200);
       assert.deepEqual(await health.json(), { status: 'ok', comms: { connected: false } });
       assert.equal((await fetch(`${base}/other`)).status, 404);
+    } finally {
+      server.close();
+    }
+  });
+
+  // fetch() cannot send this target; a raw request can, and anyone who reaches the port may.
+  it('answers a request target that is no URL path with 404, and keeps serving', async () => {
+    const server = createServer(
+      httpListener(() => assert.fail('not /mcp'), { health: () => ({}), log: () => {} })
+    );
+    await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+    const { port } = server.address() as AddressInfo;
+    try {
+      const statusLine = await new Promise<string>((resolve, reject) => {
+        const socket = connect(port, '127.0.0.1', () =>
+          socket.end('GET //[ HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n')
+        );
+        socket.once('data', data => resolve(data.toString().split('\r\n')[0] ?? ''));
+        socket.once('error', reject);
+        socket.once('close', () => reject(new Error('closed without an answer')));
+        socket.setTimeout(5000, () => socket.destroy(new Error('no answer within 5 s')));
+      });
+      assert.equal(statusLine, 'HTTP/1.1 404 Not Found');
+      assert.equal((await fetch(`http://127.0.0.1:${port}/healthz`)).status, 200);
     } finally {
       server.close();
     }
